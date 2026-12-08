@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# File-manager action "Send to Unreal (Pavlov)": remember the selected files, then hover a
+# Content Browser folder in the editor and run ue-drop-pending (sway: the drop hotkey).
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+: > "$UE_PENDING_DROP"; n=0
+for f in "$@"; do [ -e "$f" ] && { realpath -- "$f" >> "$UE_PENDING_DROP"; n=$((n+1)); }; done
+notify "Picked up $n item(s) for Unreal" "Hover a Content Browser folder and press the drop key"
+have_sway && swaymsg -q "workspace $UE_WORKSPACE" || true

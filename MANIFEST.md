@@ -23,6 +23,7 @@ Every document except the community guides, which are listed in the [community g
 | [community-and-modio/video-notes/majerati-setup-money-keycards-skins.md](community-and-modio/video-notes/majerati-setup-money-keycards-skins.md) | MaJerati: setup, lighting, money, keycards and skins |
 | [getting-started/architecture-and-concepts.md](getting-started/architecture-and-concepts.md) | Architecture and concepts |
 | [getting-started/environment-setup.md](getting-started/environment-setup.md) | Environment setup |
+| [getting-started/linux-setup.md](getting-started/linux-setup.md) | Running the Modkit on Linux |
 | [getting-started/mods-dependencies-and-servers.md](getting-started/mods-dependencies-and-servers.md) | Mods, dependencies and community servers |
 | [items-guns-skins/building-a-gun.md](items-guns-skins/building-a-gun.md) | Building a custom gun in the editor |
 | [items-guns-skins/custom-guns-items-and-skins.md](items-guns-skins/custom-guns-items-and-skins.md) | Custom guns, items, attachments and skins |
@@ -64,6 +65,7 @@ Every document except the community guides, which are listed in the [community g
 | [skills/quest-performance/SKILL.md](skills/quest-performance/SKILL.md) | Skill: Quest performance |
 | [skills/servers-and-rcon/SKILL.md](skills/servers-and-rcon/SKILL.md) | Skill: Servers and RCON |
 | [skills/troubleshooting/SKILL.md](skills/troubleshooting/SKILL.md) | Skill: Troubleshooting |
+| [tools/linux/README.md](tools/linux/README.md) | Linux tools for the Pavlov Modkit |
 | [troubleshooting/troubleshooting.md](troubleshooting/troubleshooting.md) | Troubleshooting |
 
 ## Left out on purpose

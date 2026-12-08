@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Epic Games Launcher (Windows, EGL v2) in the Modkit's Wine prefix: used to install UE 5.1.1 for Windows.
+# Runs on the normal XWayland/X11 display (Wine's X11 driver; its Wayland driver draws the launcher grey).
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+export WINEPREFIX="$PAVLOV_WINEPREFIX" WINEDEBUG="${WINEDEBUG:--all}"
+# The launcher's WebView2 crashes on the Develop/Fab pages with GPU compositing under Wine/DXVK.
+export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--disable-gpu --disable-gpu-compositing"
+# Wine can't show WebView2's cursor (cursor handle owned by another process): draw one on top.
+[ -x "$UE_BIN/cursor-overlay" ] && { pgrep -x cursor-overlay >/dev/null || setsid -f "$UE_BIN/cursor-overlay" epicgameslauncher >/dev/null 2>&1; }
+EGL="$WINEPREFIX/drive_c/users/$USER/AppData/Local/Epic Games/Launcher/EpicGamesLauncher.exe"
+[ -f "$EGL" ] || { echo "Launcher not installed: run  WINEPREFIX=$WINEPREFIX wine EpicGamesLauncherSetup.exe" >&2; exit 1; }
+exec wine "$EGL" "$@"

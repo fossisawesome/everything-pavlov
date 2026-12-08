@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Open the Pavlov Modkit in the Windows UE 5.1.1 editor under Wine (DXVK), inside a nested
+# rootful Xwayland display, with the helpers it needs. See getting-started/linux-setup.md.
+# Usage: pavlov-editor [-dx11|-vulkan|-dx12] [extra UE args...]   (default -dx11)
+set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+B=$UE_BIN
+[ -d "$PAVLOV_WINEPREFIX" ] || { notify -u critical "Pavlov editor" "No Wine prefix at $PAVLOV_WINEPREFIX (drive not mounted?)"; exit 1; }
+[ -x "$B/ue-focus-keeper" ] || { notify -u critical "Pavlov editor" "Helpers not built: run $UE_TOOLS/build.sh"; exit 1; }
+
+export WINEPREFIX="$PAVLOV_WINEPREFIX"
+export WINEDEBUG="${WINEDEBUG:-err+all}"        # keep Wine errors: they explain crashes
+export WINEFSYNC=1 WINEESYNC=1
+export DOTNET_SYSTEM_GLOBALIZATION_USENLS=1      # also in the prefix registry (setup-prefix.sh)
+export DXVK_LOG_PATH="$UE_LOGS" DXVK_LOG_LEVEL=warn
+export DXVK_STATE_CACHE_PATH="$PAVLOV_ROOT/cache/dxvk"
+export MESA_SHADER_CACHE_DIR="$PAVLOV_ROOT/cache/mesa" MESA_SHADER_CACHE_MAX_SIZE=10G
+mkdir -p "$UE_LOGS" "$PAVLOV_ROOT/cache/dxvk" "$PAVLOV_ROOT/cache/mesa"
+
+RHI="-dx11"
+case "${1:-}" in -dx11|-vulkan|-dx12) RHI="$1"; shift ;; esac
+ENGINE="$UE_ENGINE_WIN\\Engine\\Binaries\\Win64\\UnrealEditor.exe"
+LOG="$UE_LOGS/editor-$(date +%Y%m%d-%H%M%S).log"
+
+if pgrep -f 'UnrealEditor\.exe' >/dev/null; then
+  notify "Editor already running"; have_sway && swaymsg -q "workspace $UE_WORKSPACE"; exit 0
+fi
+if pgrep -f 'EpicGamesLauncher\.exe' >/dev/null; then
+  notify "Close the Epic launcher first" "It shares the Wine session, which must start fresh"; exit 1
+fi
+# Wine reads the screen size once per session (wineserver). A session left over from an earlier
+# launch would keep an old display size, so start a fresh one.
+pkill -f 'ue-rgnwatch\.exe' 2>/dev/null || true
+wineserver -k 2>/dev/null || true
+wineserver -w 2>/dev/null || true
+
+DISP=$("$UE_TOOLS/ue-xdisplay") || { notify -u critical "Pavlov editor" "Could not start the nested X display"; exit 1; }
+export DISPLAY="$DISP" XAUTHORITY="$UE_XAUTH"
+echo "Display $DISP. Logs: $LOG and the project's Saved/Logs/Pavlov.log"
+
+# Text clipboard <-> Wayland desktop (needs wl-copy/wl-paste, so start it before hiding Wayland).
+pgrep -f "ue-clipboard-bridge $DISP" >/dev/null || setsid -f "$B/ue-clipboard-bridge" "$DISP" >>"$UE_LOGS/clipboard-bridge.log" 2>&1
+# No WM in the nested display: when a submenu closes, give focus back to UE (else UE closes all menus).
+pgrep -f "ue-focus-keeper $DISP" >/dev/null || setsid -f "$B/ue-focus-keeper" "$DISP" >>"$UE_LOGS/focus-keeper.log" 2>&1
+unset WAYLAND_DISPLAY        # Wine must use its X11 driver, on the nested display
+# Wine doesn't apply UE's window regions as X11 shapes (stale stacked tooltips): bridge them.
+pkill -x ue-shaper 2>/dev/null || true
+setsid -f "$UE_TOOLS/ue-region-bridge" >>"$UE_LOGS/region-bridge.log" 2>&1
+# Maximize the main window once it exists, so it fills the nested display.
+( for _ in $(seq 600); do
+    if "$B/xwinlist" unrealeditor 2>/dev/null | grep -q 'name=.* - Unreal Editor$'; then
+      sleep 1; "$B/ue-fitwin.exe" max >/dev/null 2>&1; exit 0; fi
+    sleep 1; done ) &
+
+wine "$ENGINE" "$UE_PROJECT_WIN" "$RHI" "$@" >"$LOG" 2>&1 || true
+
+# Editor closed: wait for its child tools, then close the display (the helpers exit with it).
+for _ in $(seq 30); do pgrep -f 'UnrealEditor\.exe|ShaderCompileWorker' >/dev/null || break; sleep 1; done
+pkill -f "^Xwayland $DISP( |\$)" || true

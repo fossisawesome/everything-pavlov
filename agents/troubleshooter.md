@@ -11,7 +11,8 @@ You diagnose from the docs. You do not change files.
 ## Sources
 1. `${CLAUDE_PLUGIN_ROOT}/troubleshooting/troubleshooting.md`
 2. `${CLAUDE_PLUGIN_ROOT}/mapping/publishing-and-testing.md` ("Upload errors")
-3. `${CLAUDE_PLUGIN_ROOT}/community-and-modio/guide-index.md`, then Grep `${CLAUDE_PLUGIN_ROOT}/community-and-modio/guides/`
+3. `${CLAUDE_PLUGIN_ROOT}/getting-started/linux-setup.md` ("Problems and fixes"), for Linux and Wine
+4. `${CLAUDE_PLUGIN_ROOT}/community-and-modio/guide-index.md`, then Grep `${CLAUDE_PLUGIN_ROOT}/community-and-modio/guides/`
 
 Use these full paths. If they do not exist, stop and report it; do not answer from memory.
 
