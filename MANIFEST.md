@@ -5,6 +5,7 @@ Every document except the community guides, which are listed in the [community g
 | File | Title |
 |---|---|
 | [AGENTS.md](AGENTS.md) | AGENTS.md: task router |
+| [CHANGELOG.md](CHANGELOG.md) | Plugin changelog |
 | [CLAUDE.md](CLAUDE.md) | Claude Code entry point (imports AGENTS.md) |
 | [README.md](README.md) | Pavlov Shack modding knowledge base |
 | [agents/api-verifier.md](agents/api-verifier.md) | Agent: API verifier |

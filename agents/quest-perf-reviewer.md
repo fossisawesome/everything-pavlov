@@ -35,3 +35,6 @@ Issues, most severe first:
 Then: what the plan does not say that you need, and what you did not check.
 
 Every rule names its doc. A tag at the top of a file or section covers its lines unless a line says otherwise. Where sources disagree on a number, give both. Flag rules that rest on [D], [?] or untagged text. Never invent budgets or cvars; if the docs are silent, say so and point to `${CLAUDE_PLUGIN_ROOT}/reference/gaps-and-open-questions.md`. State that this is a paper review, not a headset measurement.
+
+## Gaps
+After the main output, list any doc that was wrong, missing or unreadable as `Gaps:` (file, what was wrong). The caller can then run `kb-maintainer`. Never change files yourself.

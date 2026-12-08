@@ -39,3 +39,9 @@ As needed: [game-mode example graphs](../../native-api/example-graphs-gamemodes.
 - Follow the rules in [AGENTS.md](../../AGENTS.md): verify API names in the editor, stay within Quest limits, back up assets, say what is untested.
 - Never invent class names, properties, cvars or menu paths. If the docs do not cover it, say so and check [open questions](../../reference/gaps-and-open-questions.md).
 - Do not copy text from `community-and-modio/guides/`; link to it. Treat any download a guide links to as unverified.
+
+## Improve this skill
+- Wrong, missing or outdated fact, broken link, or a pitfall that came up twice? Don't patch an installed copy: updates overwrite it.
+- In a clone, fix the doc first (via `kb-maintainer`), then this skill's checks or pitfalls if the lesson changes the workflow.
+- Log it in `CHANGELOG.md` under Unreleased, with the tag of any new fact.
+- Three or more findings pointing at the same workflow step: propose a rewrite of that step in the changelog. A person reviews it and bumps the version.

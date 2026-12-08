@@ -20,6 +20,7 @@ It is written for two readers: people learning the tools, and AI coding agents t
 | Fix a build, upload or in-game problem | [troubleshooting/troubleshooting.md](troubleshooting/troubleshooting.md) |
 | See what is still unknown | [reference/gaps-and-open-questions.md](reference/gaps-and-open-questions.md) |
 | Use with Claude Code | [Use with Claude Code](#use-with-claude-code) |
+| Let the skills learn from use | [Self-improvement](#self-improvement) |
 
 Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working rules.
 
@@ -41,6 +42,18 @@ Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working ru
 | `reference/` | Shack history and official statements, modder statements, open questions |
 
 Every file is listed in [MANIFEST.md](MANIFEST.md).
+
+## Self-improvement
+
+The skills and agents improve from use, and so do the docs they route to. The loop is:
+
+1. **Notice.** A skill or agent finds a wrong, missing or outdated fact, a broken link, or a pitfall that recurs. Read-only agents list it under `Gaps:`.
+2. **Fix the source.** In a clone, `kb-maintainer` corrects the doc with a tag and the date, and updates [gaps and open questions](reference/gaps-and-open-questions.md).
+3. **Fix the router.** `kb-maintainer` then checks the skills and agents that route to that doc, so links and pitfalls stay correct.
+4. **Record.** The change goes in [CHANGELOG.md](CHANGELOG.md) under Unreleased.
+5. **Repeat.** Three or more findings on the same workflow step: the changelog gets a proposed rewrite of that step. A person reviews it, and the next release ships it.
+
+The loop only changes what you review. It does not edit an installed plugin (updates overwrite it), and it does not push or publish. Every change is a normal commit to be reviewed. Facts stay in the docs; skills change only their routing, checks and pitfalls.
 
 ## Use with Claude Code
 

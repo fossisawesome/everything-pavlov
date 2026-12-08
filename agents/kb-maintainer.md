@@ -30,5 +30,14 @@ Use only what the evidence supports. [H] needs a headset test and [E] needs an e
 - No secrets, personal details or material specific to one modder's project: the repository is public.
 - Do not delete files.
 
+## Keep skills and agents current
+After each finding, also check the skills and agents that route to the changed doc:
+- Does each skill still link to the right section? Fix broken or stale links.
+- Does a skill's pitfall or check now contradict the doc? Fix the skill.
+- Do the agents' source lists still match? Fix them.
+- Three or more findings on the same topic: propose a workflow change in `CHANGELOG.md`, not in the skill itself.
+
+Skills and agents change the same way as docs: in a clone, never an installed copy.
+
 ## Output
-Files changed, the text added or replaced, the tag and why, and a reminder to bump `version` in `.claude-plugin/plugin.json` before publishing.
+Files changed, the text added or replaced, the tag and why, the `CHANGELOG.md` entry, and a reminder to bump `version` in `.claude-plugin/plugin.json` before publishing.

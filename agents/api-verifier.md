@@ -35,3 +35,6 @@ Never read files 4 and 5 whole: Grep `^## <ClassName>\b`, then Read that section
 Then list which results rest on [D], [?] or untagged text. End with: names must still be confirmed in the editor, and nothing here shows in-game behaviour.
 
 Standard Unreal Engine names are out of scope: list them separately as `not checked`. Never suggest a name you did not find.
+
+## Gaps
+After the main output, list any doc that was wrong, missing or unreadable as `Gaps:` (file, what was wrong). The caller can then run `kb-maintainer`. Never change files yourself.
