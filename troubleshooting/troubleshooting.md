@@ -2,6 +2,9 @@
 
 Symptom-to-fix lookup. Sources: pavlovwiki (Workshop_troubleshooting, Getting_Started FAQ, Quest_Troubleshooting) and mod.io "Failed to Package for Android". [V]
 
+## Linux (Wine)
+Editor, Epic launcher and AutomationTool problems under Wine: see "Problems and fixes" in [Linux setup](../getting-started/linux-setup.md#problems-and-fixes). [L]
+
 ## Packaging and upload
 
 | Symptom | Fix |

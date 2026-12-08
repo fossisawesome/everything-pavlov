@@ -44,3 +44,12 @@ Things these docs could not establish. If you test one, please contribute the re
 - Which of the wiki's UE 4.21 frameworks have been ported.
 - When the low-quality (`LQ`) effect variants are chosen, and how `P_*` and `P_*_Shack` particle systems differ.
 - Some example graphs are only partly read; see the [example graph notes](../native-api/example-graphs-gamemodes.md).
+
+## Linux
+From [Linux setup](../getting-started/linux-setup.md); everything there was done on one machine (CachyOS, SwayFX, Wine 11.23, AMD). Added 2026-12-08.
+- mod.io login, cooking (Windows and Android) and uploading from the Pavlov Workshop under Wine.
+- Other desktops: KDE Plasma, GNOME, Hyprland and X11 sessions; whether they need the nested display at all.
+- NVIDIA and Intel GPUs; Proton instead of Wine; older Wine versions.
+- Whether the editor crash with `X_UnmapWindow` (`BadWindow`) was caused by the Explorer tray registry options (three crashes before removing them, none after).
+- What "Update" changes in `Pavlov.uproject` when the "Project file is out of date" prompt appears.
+- The auto-import folder (`AutoReimportDirectorySettings`) under Wine.

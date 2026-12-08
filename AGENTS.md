@@ -5,6 +5,7 @@ Read only what the task needs.
 | Task | Read | Then |
 |---|---|---|
 | Set up the Modkit | `getting-started/environment-setup.md` | `getting-started/architecture-and-concepts.md` |
+| Run the Modkit on Linux (Wine) | `getting-started/linux-setup.md` | `tools/linux/README.md` |
 | Mod types, dependencies, servers | `getting-started/mods-dependencies-and-servers.md` | `getting-started/architecture-and-concepts.md` |
 | Build a map | `mapping/map-making-workflow.md` | `mapping/community-guide-bean-seller-map-making.md` (spawns, collision) |
 | Upload or test | `mapping/publishing-and-testing.md` | `troubleshooting/troubleshooting.md` |

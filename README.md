@@ -11,6 +11,7 @@ It is written for two readers: people learning the tools, and AI coding agents t
 | If you want to... | Read |
 |---|---|
 | Set up the Modkit and editor | [getting-started/environment-setup.md](getting-started/environment-setup.md) |
+| Run the Modkit on Linux (Wine) | [getting-started/linux-setup.md](getting-started/linux-setup.md) |
 | Understand mods, content mods, GameLogic and the folder layout | [getting-started/architecture-and-concepts.md](getting-started/architecture-and-concepts.md) |
 | Build a map | [mapping/map-making-workflow.md](mapping/map-making-workflow.md) |
 | Publish and test a mod | [mapping/publishing-and-testing.md](mapping/publishing-and-testing.md) |
@@ -30,7 +31,7 @@ Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working ru
 
 | Folder | Contents |
 |---|---|
-| `getting-started/` | Setup, architecture, dependencies and dedicated servers |
+| `getting-started/` | Setup (Windows and Linux), architecture, dependencies and dedicated servers |
 | `mapping/` | Map workflow, publishing and testing, mesh optimisation, a community map guide |
 | `scripting/` | GameLogic and Mod Initializer, Pavlov API, gun and item properties, networking patterns, Blueprint reference, VFX |
 | `items-guns-skins/` | Rigging and building guns, LODs and hand poses, items, skins, audio |
@@ -40,6 +41,7 @@ Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working ru
 | `community-and-modio/` | Guide index, sources and videos, notable mods, our video notes (`video-notes/`), and third-party community guides (`guides/`) |
 | `native-api/` | Large reference dumps of native classes and example graphs; mod.io API |
 | `reference/` | Shack history and official statements, modder statements, open questions |
+| `tools/linux/` | Scripts and helper programs for running the Modkit under Wine on Linux |
 
 Every file is listed in [MANIFEST.md](MANIFEST.md).
 
@@ -151,6 +153,7 @@ The skills and agents are CC BY-SA 4.0, like the docs. The community guides and 
 | **[E]** | Read in the Unreal editor from classes, Blueprints or assets |
 | **[D]** | From a video or community guide; not tested |
 | **[H]** | Checked on a Quest headset |
+| **[L]** | Done and working on a Linux machine; the file lists that machine |
 | **[?]** | Unverified or inferred |
 
 Most of this was researched in late 2026. The game and kit change, so re-check details against your build. Very little has been tested on a headset.

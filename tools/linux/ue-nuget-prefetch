@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Make AutomationTool (packaging/upload) build its scripts under Wine.
+# Wine's bundled .NET 6 can't verify nuget.org package signatures (NU3018 / NU3028 / NU3037). NuGet
+# only verifies a package when it first extracts it, so: run AutomationTool, and download every
+# package it rejects (exact version) with native Linux `dotnet` straight into the prefix's NuGet
+# cache. Repeat until restore passes. Needs a Linux .NET SDK (tested: 10.0). Usage: ue-nuget-prefetch [rounds]
+# Run it while the editor is closed, or while it is open (it uses the editor's display).
+set -uo pipefail
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+T="$PAVLOV_ROOT/cache/nuget-prefetch"; LOG="$UE_LOGS/uat-verifysdk.log"
+CACHE="$PAVLOV_WINEPREFIX/drive_c/users/$USER/.nuget/packages"
+mkdir -p "$T" "$CACHE" "$UE_LOGS"
+# Use the editor's nested display when it is up (its xauth cookie), else the session's own display.
+if [ -S "/tmp/.X11-unix/X$UE_XDISPLAY_NUM" ]; then DISP=":$UE_XDISPLAY_NUM"; XA="$UE_XAUTH"
+else DISP="${DISPLAY:-:0}"; XA="${XAUTHORITY:-$HOME/.Xauthority}"; fi
+
+run_uat() {
+  # Clean environment on purpose: a Linux NUGET_PACKAGES path leaking into Wine is read as
+  # P:\run\... (a wrong, empty cache) and every package fails.
+  env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}" \
+      WINEPREFIX="$PAVLOV_WINEPREFIX" WINEDEBUG=-all DOTNET_SYSTEM_GLOBALIZATION_USENLS=1 \
+      DISPLAY="$DISP" XAUTHORITY="$XA" UAT="$UE_ENGINE_WIN\\Engine\\Build\\BatchFiles\\RunUAT.bat" \
+      PROJ="$UE_PROJECT_WIN" \
+      bash -c 'cd /tmp && timeout 900 wine cmd /c "$UAT" -ScriptsForProject="$PROJ" Turnkey -command=VerifySdk -platform=Win64 -unattended' \
+      >"$LOG" 2>&1
+}
+fetch() { # $1 id, $2 version: one throwaway project per package avoids version conflicts
+  local d="$T/$1-$2"; mkdir -p "$d"
+  printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>netstandard2.0</TargetFramework><NuGetAudit>false</NuGetAudit><RestoreEnablePackagePruning>false</RestoreEnablePackagePruning><NoWarn>NU1605;NU1608;NU1701;NU1903;NU1904</NoWarn><TreatWarningsAsErrors>false</TreatWarningsAsErrors></PropertyGroup><ItemGroup><PackageReference Include="%s" Version="[%s]" /></ItemGroup></Project>' "$1" "$2" > "$d/p.csproj"
+  NUGET_PACKAGES="$CACHE" NUGET_HTTP_CACHE_PATH="$PAVLOV_ROOT/cache/nuget-http" DOTNET_CLI_HOME="$PAVLOV_ROOT/cache/dotnet-home" \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 timeout 300 dotnet restore "$d/p.csproj" >/dev/null 2>&1 \
+    || echo "  could not fetch $1 $2"
+}
+for round in $(seq "${1:-5}"); do
+  run_uat
+  mapfile -t pk < <(tr -d '\r' < "$LOG" | grep -aoE "error NU3[0-9]+: Package '[^']+'" | grep -oE "'[^']+'" | tr -d "'" | sort -u)
+  echo "round $round: ${#pk[@]} package(s) rejected by Wine's NuGet"
+  ((${#pk[@]})) || break
+  for p in "${pk[@]}"; do fetch "${p% *}" "${p#* }"; done
+done
+tr -d '\r' < "$LOG" | grep -aE 'Failed to build|error [A-Z]+[0-9]+|AutomationTool exiting|BUILD (SUCCESSFUL|FAILED)' | grep -av ' NU3' | head -12

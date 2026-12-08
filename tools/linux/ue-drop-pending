@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Drop the files picked up with send-to-unreal onto the window under the mouse in the editor's
+# nested display, as a real XDND drag (the Content Browser imports into the hovered folder).
+# Bind it to a key: sway gets UE_DROP_KEY from ue-xdisplay; elsewhere add a global shortcut.
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+[ -s "$UE_PENDING_DROP" ] || { notify "Nothing to drop" "Use Send to Unreal (Pavlov) on some files first"; exit 0; }
+mapfile -t files < "$UE_PENDING_DROP"
+if out=$(DISPLAY=":$UE_XDISPLAY_NUM" XAUTHORITY="$UE_XAUTH" "$UE_BIN/ue-xdnd-drop" "${files[@]}" 2>&1); then
+  : > "$UE_PENDING_DROP"; notify "Dropped ${#files[@]} item(s) into Unreal"
+else
+  notify -u critical "Drop failed" "$out (hover a Content Browser folder and try again)"
+fi

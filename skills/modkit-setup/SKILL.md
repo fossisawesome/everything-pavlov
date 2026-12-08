@@ -12,6 +12,7 @@ description: >-
 1. [Environment setup](../../getting-started/environment-setup.md): accounts, engine, Modkit branch, mod.io login, upgrading old content.
 2. [Architecture and concepts](../../getting-started/architecture-and-concepts.md): variants, mod types, `UGC<id>` folders, the `definition` asset.
 3. [Mods, dependencies and servers](../../getting-started/mods-dependencies-and-servers.md): creating each mod type, sharing assets.
+4. On Linux: [Linux setup](../../getting-started/linux-setup.md) and its scripts in [tools/linux](../../tools/linux/README.md).
 
 ## Workflow
 1. Ask the target (Shack, PC or both) and what the user is making.
@@ -27,6 +28,7 @@ description: >-
 
 ## Common pitfalls
 - Following UE 4.21 or Steam Workshop instructions. Check which era a source is from.
+- On Linux: installing Linux Unreal. The Modkit's modules are Win64-only; use the Windows engine under Wine.
 - Putting assets outside the mod folder.
 - Choosing a mod type that cannot do the job.
 - Setup or cook failures: see [troubleshooting](../../troubleshooting/troubleshooting.md).

@@ -11,7 +11,8 @@ description: >-
 ## Read, in order
 1. [Troubleshooting](../../troubleshooting/troubleshooting.md): symptom tables.
 2. Upload problems: "Upload errors" in [publishing and testing](../../mapping/publishing-and-testing.md).
-3. No match: search the [guide index](../../community-and-modio/guide-index.md), then the third-party guides. Read its "Use with care" section first.
+3. Linux or Wine: "Problems and fixes" in [Linux setup](../../getting-started/linux-setup.md#problems-and-fixes).
+4. No match: search the [guide index](../../community-and-modio/guide-index.md), then the third-party guides. Read its "Use with care" section first.
 
 ## Workflow
 1. Get the first real error from the Output Log, the stage (editor, cook, upload, in game) and the platform.

@@ -10,6 +10,7 @@ Setting up a Windows PC to author Pavlov Shack content. [V] unless noted.
 - 16 GB RAM is the practical minimum for cooking and uploading; close other programs. If the cook console keeps repeating the same text, you are likely out of memory. [D] ([2025 tutorial](https://www.youtube.com/watch?v=kg0hw5ni-O0))
 
 ## Unreal Engine
+- On Linux, run the Windows engine under Wine: see [Linux setup](linux-setup.md). [L]
 - Install **Unreal Engine 5.1.1** (exactly) from the Epic Launcher.
 - Tick **Starter Content, Engine Source, Android** (required for Shack) and **Linux**.
 

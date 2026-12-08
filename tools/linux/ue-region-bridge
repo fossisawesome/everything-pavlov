@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Apply UE's Win32 window regions (tooltips, auto-sized popups) as X11 shapes on the nested display.
+# Wine 11 does not do this itself, so stale pixels outside a tooltip's region stayed visible.
+# Started by pavlov-editor (needs DISPLAY/XAUTHORITY of the nested display).
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+export WINEPREFIX="$PAVLOV_WINEPREFIX" WINEDEBUG=-all
+unset WAYLAND_DISPLAY
+exec "$UE_BIN/ue-rgnwatch.exe" | "$UE_BIN/ue-shaper"

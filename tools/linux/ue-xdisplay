@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Start (or reuse) the nested rootful Xwayland display that hosts Unreal Editor; print its DISPLAY.
+# There is no window manager inside it: Wine places and focuses UE's menus and popups itself.
+#  - sway: the Xwayland window goes to its own workspace (UE_WORKSPACE) and fills the tile.
+#  - other Wayland desktops: fixed size (UE_XDISPLAY_SIZE) or -fullscreen. Untested.
+set -euo pipefail
+. "$(dirname "$(readlink -f "$0")")/config.sh"
+NUM=$UE_XDISPLAY_NUM; AUTH=$UE_XAUTH
+[ -n "${WAYLAND_DISPLAY:-}" ] || { echo "ue-xdisplay needs a Wayland session (rootful Xwayland)" >&2; exit 1; }
+alive() { [ -S "/tmp/.X11-unix/X$NUM" ] && XAUTHORITY="$AUTH" DISPLAY=":$NUM" xdotool getdisplaygeometry >/dev/null 2>&1; }
+if alive; then echo ":$NUM"; exit 0; fi
+
+rm -f "$AUTH"; touch "$AUTH"; chmod 600 "$AUTH"
+xauth -q -f "$AUTH" add ":$NUM" . "$(mcookie)"      # only clients with this cookie may connect
+
+GEOM=(); WANT=""
+if have_sway; then
+  WS=$UE_WORKSPACE
+  swaymsg -q "for_window [app_id=\"org.freedesktop.Xwayland\" title=\"^Xwayland on :$NUM\$\"] move to workspace $WS, workspace $WS"
+  # anything else opened on the editor's workspace floats over it instead of splitting the tile
+  swaymsg -q "for_window [workspace=\"^$WS\$\" title=\"^(?!Xwayland on :[0-9]+\$)\"] floating enable"
+  # drop hotkey (see ue-drop-pending)
+  swaymsg -q "bindsym $UE_DROP_KEY exec $UE_TOOLS/ue-drop-pending"
+  # target size: that workspace's tiling area (any workspace on the focused output if it doesn't exist yet)
+  # minus the 2 px border sway draws on each side of a tiled window
+  WANT=$(swaymsg -t get_workspaces | python3 -I -c '
+import json, sys
+ws = json.load(sys.stdin); want = sys.argv[1]
+w = next((x for x in ws if x["name"] == want), None) or next(x for x in ws if x["focused"])
+r = w["rect"]; print(r["width"] - 4, r["height"] - 4)' "$WS")
+  GEOM=(-geometry "${WANT/ /x}")
+elif [ -n "$UE_XDISPLAY_SIZE" ]; then
+  GEOM=(-geometry "$UE_XDISPLAY_SIZE"); WANT="${UE_XDISPLAY_SIZE/x/ }"
+else
+  GEOM=(-fullscreen)
+fi
+
+setsid -f Xwayland ":$NUM" "${GEOM[@]}" -auth "$AUTH" -nolisten tcp >/dev/null 2>&1
+for _ in $(seq 50); do alive && break; sleep 0.1; done
+alive || { echo "Xwayland :$NUM did not start (needs Xwayland >= 23.1 for rootful -geometry)" >&2; exit 1; }
+
+# Wine reads the screen size once, at startup: wait until the display has its final size.
+if [ -n "$WANT" ]; then
+  for _ in $(seq 50); do [ "$(XAUTHORITY="$AUTH" DISPLAY=":$NUM" xdotool getdisplaygeometry)" = "$WANT" ] && break; sleep 0.2; done
+else
+  prev=""; for _ in $(seq 25); do cur=$(XAUTHORITY="$AUTH" DISPLAY=":$NUM" xdotool getdisplaygeometry); [ "$cur" = "$prev" ] && break; prev=$cur; sleep 0.2; done
+fi
+echo ":$NUM"
