@@ -1,0 +1,10 @@
+# Normalise text to LF in the repository; check out as LF on every platform.
+* text=auto eol=lf
+
+# Binary assets: never convert line endings.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.svg  text eol=lf
