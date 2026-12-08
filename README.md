@@ -19,6 +19,7 @@ It is written for two readers: people learning the tools, and AI coding agents t
 | Look up a Blueprint class, function or struct | [scripting/pavlov-api-verified-from-editor.md](scripting/pavlov-api-verified-from-editor.md) |
 | Fix a build, upload or in-game problem | [troubleshooting/troubleshooting.md](troubleshooting/troubleshooting.md) |
 | See what is still unknown | [reference/gaps-and-open-questions.md](reference/gaps-and-open-questions.md) |
+| Use with Claude Code | [Use with Claude Code](#use-with-claude-code) |
 
 Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working rules.
 
@@ -40,6 +41,94 @@ Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working ru
 | `reference/` | Shack history and official statements, modder statements, open questions |
 
 Every file is listed in [MANIFEST.md](MANIFEST.md).
+
+## Use with Claude Code
+
+One plugin bundles the skills, the sub-agents and these docs. The skills say when to act, what to read and how to check the work. They route to the docs and don't contain the facts themselves.
+
+### Install
+
+```
+/plugin marketplace add fossisawesome/everything-pavlov
+/plugin install pavlov-shack-modding@everything-pavlov
+```
+
+To update, refresh the marketplace inside Claude Code, then update the plugin from a terminal:
+
+```
+/plugin marketplace update everything-pavlov
+```
+
+```
+claude plugin update pavlov-shack-modding@everything-pavlov
+```
+
+Restart Claude Code or run `/reload-plugins` afterwards. A new release reaches you only when the plugin version has changed.
+
+From a local clone, either load it for one session:
+
+```
+claude --plugin-dir path/to/everything-pavlov
+```
+
+or add the clone as a marketplace and install from it:
+
+```
+/plugin marketplace add path/to/everything-pavlov
+/plugin install pavlov-shack-modding@everything-pavlov
+```
+
+Opening the clone as a project loads `CLAUDE.md`, and so the `AGENTS.md` router, but not the skills or agents. An installed plugin does not load `CLAUDE.md`; the skills link to the docs and rules themselves.
+
+### Skills
+
+Claude picks a skill from your request. To call one yourself, type `/pavlov-shack-modding:<name>`.
+
+| Skill | Helps with | Example request |
+|---|---|---|
+| `modkit-setup` | Branch, engine, mod folders, the `definition` asset | "Which Modkit branch do I need for Quest?" |
+| `map-making` | Mapping workflow, spawns, collision | "Set up spawns for Search and Destroy" |
+| `gamelogic-scripting` | GameLogic, proxies, ModInitializer, replication | "Make a custom game mode with respawns" |
+| `pavlov-api-lookup` | Classes, functions, properties, structs | "Is there a node that gives a player an item?" |
+| `custom-guns-items-skins` | Rigging, building, LODs, hand poses, skins | "Add a custom gun" |
+| `quest-performance` | Shack constraints, budgets, materials, lighting | "My map is too dark on Quest" |
+| `publishing-and-dependencies` | Definition fields, mod.io upload, dependencies, testing | "My map isn't showing in game" |
+| `servers-and-rcon` | IDs, game modes, RCON, dedicated servers | "Add a map to my server rotation" |
+| `troubleshooting` | Build, cook, upload and in-game errors | "Failed to Package for Android" |
+
+### Agents
+
+| Agent | Returns | Tools | Edits files |
+|---|---|---|---|
+| `api-verifier` | Each API name in a draft with its tag, or "not found" | Read, Grep, Glob | No (read-only) |
+| `quest-perf-reviewer` | Issues by severity, with the doc behind each rule | Read, Grep, Glob | No (read-only) |
+| `troubleshooter` | Likely cause, fix and confidence level | Read, Grep, Glob | No (read-only) |
+| `kb-maintainer` | The finding added to the docs with a tag | Read, Grep, Glob, Edit, Write | **Yes** |
+
+Ask for one by name, or mention it as `@agent-pavlov-shack-modding:<name>`.
+
+### Example prompts
+- "Review my map plan for Quest performance: a two-floor facility, 40 props, 12 materials."
+- "Check every Pavlov node name in this GameLogic outline."
+- "My Android cook failed. Here is the Output Log."
+
+### Limits
+- Answers are only as good as these docs.
+- [D] and [?] facts are flagged, not verified.
+- Almost nothing is headset-tested.
+- Check API names in the editor.
+- Don't copy or upload a single skill folder on its own. It needs the docs next to it.
+
+### Contributing a skill or agent
+- **Skill:** `skills/<name>/SKILL.md`. Frontmatter `name` (same as the folder) and `description` (when to use it, with phrases a modder would type). Body: workflow, docs to read in order, checks, pitfalls. Under about 150 lines. Link docs relative to the skill folder (`../../mapping/...`).
+- **Agent:** `agents/<name>.md`. Frontmatter `name`, `description` and `tools`, then the system prompt. Give it the fewest tools it needs. Write doc paths as `${CLAUDE_PLUGIN_ROOT}/...`, because an agent runs in the user's project, not in this repository.
+- **Rules:** facts stay in the docs. Keep the fact tags and never present [D] or [?] as verified. Follow [AGENTS.md](AGENTS.md). Never invent class names, properties, cvars or menu paths. Don't copy text from `community-and-modio/guides/`.
+- **Version:** bump `version` in `.claude-plugin/plugin.json` for every release, including doc-only changes, or installed users get nothing.
+- **Findings:** use `kb-maintainer` to add them. Run it from a clone (either method above); it won't edit an installed copy.
+- **Check:** run `claude plugin validate .` before a pull request. A warning about the root `CLAUDE.md` is expected.
+
+### Licence
+The skills and agents are CC BY-SA 4.0, like the docs. The community guides and their images in `community-and-modio/guides/` are third-party material and are not covered.
 
 ## How facts are tagged
 

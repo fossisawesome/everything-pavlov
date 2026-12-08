@@ -1,0 +1,14 @@
+{
+  "name": "everything-pavlov",
+  "description": "Pavlov Shack modding knowledge base for Claude Code.",
+  "owner": {
+    "name": "fossisawesome"
+  },
+  "plugins": [
+    {
+      "name": "pavlov-shack-modding",
+      "source": "./",
+      "description": "Skills, sub-agents and a knowledge base for Pavlov Shack modding."
+    }
+  ]
+}

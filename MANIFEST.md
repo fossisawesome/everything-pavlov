@@ -5,7 +5,12 @@ Every document except the community guides, which are listed in the [community g
 | File | Title |
 |---|---|
 | [AGENTS.md](AGENTS.md) | AGENTS.md: task router |
+| [CLAUDE.md](CLAUDE.md) | Claude Code entry point (imports AGENTS.md) |
 | [README.md](README.md) | Pavlov Shack modding knowledge base |
+| [agents/api-verifier.md](agents/api-verifier.md) | Agent: API verifier |
+| [agents/kb-maintainer.md](agents/kb-maintainer.md) | Agent: Knowledge base maintainer |
+| [agents/quest-perf-reviewer.md](agents/quest-perf-reviewer.md) | Agent: Quest performance reviewer |
+| [agents/troubleshooter.md](agents/troubleshooter.md) | Agent: Troubleshooter |
 | [community-and-modio/guide-index.md](community-and-modio/guide-index.md) | Community guide index |
 | [community-and-modio/mod-landscape.md](community-and-modio/mod-landscape.md) | Mods, libraries and tutorials worth knowing |
 | [community-and-modio/sources-and-video-index.md](community-and-modio/sources-and-video-index.md) | Sources and videos |
@@ -49,6 +54,15 @@ Every document except the community guides, which are listed in the [community g
 | [scripting/vfx-cascade-particles.md](scripting/vfx-cascade-particles.md) | Particle effects on Shack (Cascade and Niagara) |
 | [scripting/wrist-menu-tutorial-notes.md](scripting/wrist-menu-tutorial-notes.md) | Wrist menu |
 | [servers-and-rcon/reference-ids-rcon-and-gamemodes.md](servers-and-rcon/reference-ids-rcon-and-gamemodes.md) | Reference: IDs, Game Modes, Maps, RCON |
+| [skills/custom-guns-items-skins/SKILL.md](skills/custom-guns-items-skins/SKILL.md) | Skill: Custom guns, items and skins |
+| [skills/gamelogic-scripting/SKILL.md](skills/gamelogic-scripting/SKILL.md) | Skill: GameLogic scripting |
+| [skills/map-making/SKILL.md](skills/map-making/SKILL.md) | Skill: Map making |
+| [skills/modkit-setup/SKILL.md](skills/modkit-setup/SKILL.md) | Skill: Modkit setup |
+| [skills/pavlov-api-lookup/SKILL.md](skills/pavlov-api-lookup/SKILL.md) | Skill: Pavlov API lookup |
+| [skills/publishing-and-dependencies/SKILL.md](skills/publishing-and-dependencies/SKILL.md) | Skill: Publishing and dependencies |
+| [skills/quest-performance/SKILL.md](skills/quest-performance/SKILL.md) | Skill: Quest performance |
+| [skills/servers-and-rcon/SKILL.md](skills/servers-and-rcon/SKILL.md) | Skill: Servers and RCON |
+| [skills/troubleshooting/SKILL.md](skills/troubleshooting/SKILL.md) | Skill: Troubleshooting |
 | [troubleshooting/troubleshooting.md](troubleshooting/troubleshooting.md) | Troubleshooting |
 
 ## Left out on purpose

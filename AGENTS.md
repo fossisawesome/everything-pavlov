@@ -20,6 +20,7 @@ Read only what the task needs.
 | Particles | `scripting/vfx-cascade-particles.md` | |
 | IDs and RCON | `servers-and-rcon/reference-ids-rcon-and-gamemodes.md` | |
 | Community guides and mods | `community-and-modio/guide-index.md` | `community-and-modio/mod-landscape.md`, `community-and-modio/video-notes/` |
+| Claude Code skills and sub-agents | `README.md` (Use with Claude Code) | `skills/`, `agents/` |
 | Game history, unknowns | `reference/shack-history-and-official-statements.md` | `reference/gaps-and-open-questions.md` |
 
 ## Rules

@@ -1,0 +1,10 @@
+{
+  "name": "pavlov-shack-modding",
+  "version": "1.0.0",
+  "description": "Skills, sub-agents and a knowledge base for Pavlov Shack (Meta Quest) modding with the Pavlov Modkit on UE 5.1.1.",
+  "author": {
+    "name": "fossisawesome"
+  },
+  "license": "CC-BY-SA-4.0",
+  "repository": "https://github.com/fossisawesome/everything-pavlov"
+}
