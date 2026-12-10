@@ -1,6 +1,6 @@
 # Pavlov Blueprint API
 
-The modding API, read from the UE 5.1 editor by reflecting on the kit's classes (2026-11-10, extended 2026-11-21). Everything is **[E]** unless noted, and nothing was tested in game. Descriptions come from the developers' tooltips, which are occasionally wrong or copy-pasted.
+The modding API, read from the UE 5.1 editor by reflecting on the kit's classes (2026-11-10, extended 2026-11-21). Everything is **[E]** unless noted, and nothing was tested in game unless tagged [H]. Descriptions come from the developers' tooltips, which are occasionally wrong or copy-pasted.
 
 - Full function and property lists: [native API compact reference](../native-api/native-api-compact.md) (268 classes and structs).
 - Structs and enums: [structs and enums](pavlov-structs-and-enums.md). Gun and item settings: [gun and item properties](pavlov-gun-and-item-properties.md).
@@ -22,7 +22,7 @@ The kit's `/Game` Blueprints (76 assets) are thin shells:
 | `Grenade_Base` | `/Script/Pavlov.Grenade` | none |
 | `Item_PushBomb` | `/Script/Pavlov.PushBomb` | none |
 | `BP_PavlovPawn` | `/Script/Pavlov.PavlovPawn` | `SetOnFire`, `IsOnFire`, loot events |
-| `BP_PavlovController` | `/Script/Pavlov.PavlovItemController` | watch mesh and point light |
+| `BP_PavlovController` | `/Script/Pavlov.PavlovItemController` | watch mesh (SCS `StaticMeshComponent` named `Watch`) and `WatchFlash` point lights; see [display on the watch](wrist-menu-tutorial-notes.md#display-on-the-watch) |
 | `CMP_PushPlayerData` | `/Script/Pavlov.PushPlayerDataComponent` | none |
 | `BP_PushBombObjective` | `/Script/Pavlov.PushBombObjective` | marker material variables |
 | `CustomGameMode`, `PushGamemode` | Engine `GameMode` | `PushGamemode`: `PlayerEnteredBattle(PavPawn, bTPToBattle)`, `GetSpawnPoint(PavPawn)`, `EndPush(EPushWinCondition)` stubs |
@@ -35,7 +35,7 @@ The real Blueprint logic to learn from is in `/CustomMapTools` (about 148 assets
 
 | Class | Notes |
 |---|---|
-| `Pavlov_GameLogic` | `/Script/PavlovProxy`; parent `Info`; replicated, hidden in game |
+| `Pavlov_GameLogic` | `/Script/PavlovProxy.Pavlov_GameLogic` (not `/Script/Pavlov.`); parent `Info`; replicated, hidden in game |
 | `Pavlov_GlobalInfo`, `Pavlov_PlayerInfo`, `Pavlov_PlayerProxy`, `Pavlov_ModInitializer` | `/Script/PavlovProxy` |
 | `Pavlov_CustomItem` | Parent of custom non-gun items such as `ModItem_Flashlight` |
 | `Pavlov_PushSettings` | Parent of `BP_PushSettings_Example` |
@@ -68,9 +68,9 @@ Editable: `Definition`, `GlobalInfoClass` (default `Pavlov_GlobalInfo`), `Player
 | `GetSpawnTransform(Controller)` | Standard Pavlov spawn choice |
 | `SpawnAndPosessPawns()` (engine spelling) | Default round-start spawning; custom only |
 | `PostRoundCleanUp()` | Removes items, weapons and bodies, usually before spawning, with a delay; custom only |
-| `GetRoundState()`, `SetRoundState(State)` | Set is custom only |
+| `GetRoundState()`, `SetRoundState(State)` | Set is custom only (tooltip: "ONLY available in custom gamemode"). See [round state nodes](#round-state-nodes) |
 | `Get/SetGameModeProperties` | Custom only |
-| `SpawnItem(Params)`, `SpawnItemWRef(Params)` | Hand, inventory or world; the WRef form returns the actor |
+| `SpawnItem(Params)`, `SpawnItemWRef(Params)` | Hand, inventory or world; the WRef form returns the actor and `bSuccessful`, so a failed id can fall back to another. `SpawnItem` takes one `PavlovItemSpawnParams` struct ([built by script](#nodes-checked-by-building-blueprints)) |
 | `SpawnAttachments(Params) -> bool` | By gun reference, or gun item id plus player |
 | `SpawnVehicleAsync(OnSpawnComplete, VehicleID, SpawnTransform, TeamID, DespawnTime) -> bool` | Replaces the deprecated `spawn_vehicle` |
 | `SpawnChicken(Transform)`, `spawn_loot_crate(id)`, `spawn_loot_crate_at_transform(id, transform)` | |
@@ -78,11 +78,36 @@ Editable: `Definition`, `GlobalInfoClass` (default `Pavlov_GlobalInfo`), `Player
 | `SetPlayerTeam(PlayerState, TeamId)` | Kills the pawn if needed |
 | `SetPlayerBuyingEnabled(PlayerState, Duration, BuyZoneMaxDistance)` | Cannot be permanent |
 | `increment_player_score`, `increment_team_score` | Custom only |
-| `set_player_vitality(player_state, health=-1, armour=-1, helmet=-1)` | -1 leaves a value unchanged |
+| `SetPlayerVitality(PlayerState, Health, Armour, Helmet)` (Python `set_player_vitality`) | -1 leaves a value unchanged |
 | `set_movement_disabled` | Used for S&D freeze time; custom only |
 | `KickPlayer(PlayerState, Reason, bBan)` | Ban lasts the session; custom only |
 | `set_player_gag(player_state, enabled)`, `use_legacy_spawn_logic(bool)`, `SetFallDamage(bEnabled)` | |
 | `get_player_hand(player_state, dominant)`, `get_pavlov_game_mode_type(world)` | |
+
+### Round state nodes
+Added 2026-12-09. Read in the UE 5.1.1 Modkit editor (branch 5.1.1) with Python and Blueprint tooling; not played on a headset [E].
+- The enum is `/Script/PavlovProxy.EPavlovRoundState` (Python `unreal.PavlovRoundState`): STARTING 0, STAND_BY 1, STARTED 2, ENDED 3. See [structs and enums](pavlov-structs-and-enums.md#enums).
+- **`Get Round State`** puts its result on an output pin named **`State`**, not `ReturnValue`. Scripts that wire Blueprint pins by name must use `State`.
+- **`Set Round State`** enum pin defaults are stored as the display names: `Starting`, `Started`, `Ended` (seen in the kit's GL_Deathmatch-derived graph), not the Python names.
+- Its tooltip says it is "ONLY available in custom gamemode".
+
+### Nodes checked by building Blueprints
+Added 2026-12-10. Found by building Blueprints with Python in the UE 5.1.1 Modkit editor (branch 5.1.1); they compile, but none was played on a headset [E].
+- **`Pavlov_GameLogic.SetPlayerVitality(PlayerState, Health, Armour, Helmet)`** is the Blueprint function name (`set_player_vitality` is only the Python spelling). -1 keeps a value. Effect in game untested [?].
+- **`Pavlov_GameLogic.SpawnItem`** takes one struct, `PavlovItemSpawnParams` ([fields](pavlov-structs-and-enums.md)); a script finds its pins by name when it builds the node. World spawning (`bSpawnInWorld`) untested on a headset [?].
+- **`GetNonDominantController`** is impure (has exec pins) and returns a `PavlovItemController`.
+- **`GetAllActorsOfClass`** and **`GetActorOfClass`** are impure too: wire them into the exec chain (Added 2026-12-10).
+- **Pure nodes** (no exec pins; wiring exec to them fails): `Actor.K2_GetActorLocation`, `MakeTransform`, `IsValid`, `PavlovPawn.IsDead`, `PavlovPawn.GetHealth`, `Pawn.GetBaseAimRotation`, `Array_Find`, `NavigationSystemV1.K2_GetRandomReachablePointInRadius` (outputs `RandomLocation`, `ReturnValue`), `InstancedStaticMeshComponent.GetInstanceTransform`.
+- Engine nodes found the same way: [scene and instanced mesh nodes](ue51-blueprint-reference.md#pitfalls).
+- The whole scripted workflow: [building a game mode by script](building-a-gamemode-by-script.md).
+
+### Spawning and respawn
+Added 2026-12-10, UE 5.1.1 Modkit editor [E] unless tagged.
+- Map spawns are `Pavlov_Spawn`, a child of `PlayerStart`, so **`GetAllActorsOfClass(PlayerStart)`** finds them ([properties](../native-api/editor-properties-remaining.md)).
+- To move a pawn, call Actor **Teleport** (`K2_TeleportTo`) on the server, the community method in [MaJerati's teleporter notes](../community-and-modio/video-notes/majerati-proxies-skins-teleports.md) [D].
+- `PavlovPlayerController` has `bHasEquipmentSnapshot` (read-only) and `bRestoreEquipment`, which a 2026-12-10 check found Blueprint read-write (set through an external-member `VariableSet` node, see [Python limits](building-a-gamemode-by-script.md#tooling)). The older [property dump](../native-api/editor-properties-remaining.md#pavlovplayercontroller-parent-playercontroller-scriptpavlov) lists it as read-only. They look like the deathmatch "respawn with your last equipment" feature; whether setting `bRestoreEquipment` true in `OnPlayerSpawned` works in a custom mode is untested [?].
+- `PavlovPawn` equipment functions: `LoadEquipment(EquipmentDefinition)`, `DropEquipment`, `GiveItem(GiveItemParams)`, `GiveItemInventory`, `GetItemOfClass`, `GetHoldingItemByName` (signatures in the [compact reference](../native-api/native-api-compact.md)).
+- `PavlovPlayerStatus` fields: [structs](pavlov-structs-and-enums.md#structs).
 
 **Zombies:** `SetZombiesToAutoSpawn`, `AddZombiesToAutoSpawn`, `GetZsToAutoSpawn`, `SetZombieAutoSpawnProperties` (defaults: batch time 2.5–4.0 s, batch 5, max 25), `ManuallySpawnZombies(Transforms, Amount)`, `KillAllZombies`, `GetZAliveCount`, `CleanupZombieBodies`, `set_z_body_count` (default 5), `SetCashPerZombieKill`.
 
@@ -142,6 +167,49 @@ Whether requests leave a Shack dedicated server, or work from a client, is untes
 
 ## Scoreboard and kill feed [D]
 Both are actors. The scoreboard class is `/Game/UI/ScoreBoard/Scoreboard_Base.Scoreboard_Base_C`; it is game content absent from the Modkit's asset registry, so load it at runtime from a soft class path. The kill feed is `BP_Killfeed`.
+
+## Bullets, collision and damage
+Added 2026-12-08. Read in the UE 5.1.1 Modkit editor with Python, by spawning actors in the editor world; headset results are marked [H] (Quest, Shack, game version not recorded).
+
+**`/Script/Pavlov.Bullet`** (parent `/Script/VRFramework.VRBullet` → `Actor`) [E]
+| Component | Setup |
+|---|---|
+| `Collision` | `SphereComponent`, root, radius 1, profile Custom, object type **WorldDynamic**, QueryAndPhysics, blocks WorldDynamic and WorldStatic |
+| `BuzzingVolume` | `SphereComponent`, profile OverlapAllDynamic |
+| `ProjectileMovement` | `ProjectileMovementComponent`, `initial_speed` 16000 |
+| `TracerMesh` | No collision (exposed as `sphere_mesh` / `GetBulletMesh`) |
+
+Properties include `damage`, `armour_penetration`, `penetration`, `penetrates_thin_surfaces`, `impact_force`, `use_custom_tracer`; events `on_bullet_hit` and `on_impact`. Full lists: [gun and item properties](pavlov-gun-and-item-properties.md#vrbullet-base-of-bullet) and the [compact reference](../native-api/native-api-compact.md).
+
+**Making your own actor stop bullets**
+- The project's collision channel named **Bullet** (`ECC_GameTraceChannel1`, an object channel in `DefaultEngine.ini`; Python `unreal.CollisionChannel.ECC_BULLET`) is **not** the object type of the bullet projectile [E]. The projectile is **WorldDynamic**.
+- So a custom actor that should stop bullets must **Block WorldDynamic**. Blocking only the Bullet channel lets shots pass straight through [H]: an instanced static mesh set up that way did not stop bullets on the Quest (2026-12-08).
+- A bullet sweeping into a blocking component fires that actor's **Hit** event (`ReceiveHit`), with Other = the `Bullet` actor [E] (tested by spawning a `Bullet` and sweeping its root in the editor).
+- Whether Pavlov also applies point or any damage to non-pawn actors it hits is unknown [?]. Use the Hit event until that is tested.
+- A `Bullet` spawned with **Spawn Actor from Class** has zero velocity and does not fly [E]: the gun sets the velocity, not `initial_speed`.
+
+**Radial damage on large components** [E]
+- UE radial damage on an `InstancedStaticMeshComponent` spread over a large area measures distance from the component's bounds centre. A blast far from that centre deals zero damage and **Radial Damage** does not fire.
+- Workaround: add small query-only sphere components (object type WorldDynamic, ignore all channels) spread over the area. Radial damage uses the actor's closest hit component.
+
+**Matching bullet hits to points on an instanced mesh** [E] (Added 2026-12-10, UE 5.1.1 Modkit; found from a Quest play report)
+- Point damage gives the hit location. If hits are matched by radius to logical points stored along a mesh, the radius must be **more than half the spacing** between points, or shots between two points hit nothing.
+- A 30 cm radius with points 55–88 cm apart missed shots in the middle of a segment. Fix: if no point is within the radius, fall back to the nearest point within about 60 cm.
+
+**`PavlovPawn` movement**
+- Uses a standard `CharacterMovementComponent`: `MaxWalkSpeed` 600, `MaxWalkSpeedCrouched` 300, `MaxAcceleration` 2048 [E].
+- `PavlovPawn.AddHitSlow()` called on the server every 0.2 s gave no noticeable slow on the Quest [H] (2026-12-08, one test). What it does is unknown [?].
+- `PavlovPawn` (`/Script/Pavlov.PavlovPawn`) derives from `Character`, so **Launch Character** compiles on it and moved a stand-in `PavlovPawn` in editor Simulate [E] (Added 2026-12-09, UE 5.1.1 Modkit). Whether it launches a player on the Quest or on a dedicated server is untested [?].
+
+## Pawn camera, avatar and head
+Added 2026-12-10. Read in the UE 5.1.1 Modkit editor with Python [E]; nothing here was tested on a headset.
+
+- `/Game/Gameplay/BP_PavlovPawn`: `HeadCamera` (`VRCameraComponent`, child of `Pivot`) has `lock_to_hmd` = True. Defaults: `HeadCamera` relative location z 160.44, `Pivot` at z -88.
+- `VRPawn.GetAvatarComponent()` returns a `VRAvatarComponent` (`/Script/VRFramework`). On a `BP_PavlovPawn` spawned in the editor, and on the pawn in a Simulate session, it returns **None**: the avatar is assigned at runtime (pooled). Attachments to the avatar (ragdoll, head bone) can only be tested in game.
+- Player mesh `/Game/Characters/NATO_Set_01/SK_Shack_Soldier_NT`: bones include `head` and `neck_01`; the mesh faces +Y.
+- Python cannot make a Simulate session's `PlayerController` possess a `PavlovPawn`: `PlayerController.possess` leaves the controlled pawn None. Test possession-driven logic in game.
+
+For a death camera and head-following effects built on these, see [cameras and the player's head](networking-and-gameplay-patterns.md#cameras-and-the-players-head).
 
 ## Player identity
 `PavlovPlayerStatus.SteamId` is the only string player id. `PlayerState → Get Unique Id` returns `UniqueNetIdRepl`, which has no Blueprint to-string node.

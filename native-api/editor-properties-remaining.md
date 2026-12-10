@@ -363,7 +363,7 @@ Own properties (all non-editable; BP-visible where noted):
 - AuthTimeout (Float, none; not editable/not BP) = 10.0
 - bBuyingEnabled (Bool, Pavlov Player Controller; BP-visible, read-only) = False
 - bHasEquipmentSnapshot (Bool, Pavlov Player Controller; BP-visible, read-only) = False
-- bRestoreEquipment (Bool, Pavlov Player Controller; BP-visible, read-only) = False
+- bRestoreEquipment (Bool, Pavlov Player Controller; BP-visible, read-write: a `Set` node on it compiles, 2026-12-10) = False. The first dump listed it read-only; see [spawning and respawn](../scripting/pavlov-api-verified-from-editor.md#spawning-and-respawn).
 - OnBuyingChanged (multicast delegate, Pavlov Player Controller)
 - OnTeamKilled (multicast delegate, Pavlov Player Controller)
 - OnHeadsetScaleChanged (multicast delegate, Pavlov Player Controller)

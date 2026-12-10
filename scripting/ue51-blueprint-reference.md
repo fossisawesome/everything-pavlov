@@ -24,6 +24,13 @@ A Blueprint has components, a **Construction Script** (runs when an instance is 
 - **A Delay inside a For Each body does not space the passes.** The loop finishes at once and the code after the Delay runs once. Use a looping timer or a self-calling event.
 - **An event with a Delay or Timeline can be re-entered during the wait,** so variables read afterwards may come from the newer run. Guard with a flag or Do Once.
 - **Casting creates a hard reference,** which loads the target class and its assets. Interfaces avoid that.
+- **A local variable whose name differs from a member only by case clashes with it,** because FNames are case-insensitive. A local `Fr` next to a member `FR` gives the compile warning `Can't parse default value '0.000000' for FR . Property: FR.` Types need not match: a local int `Fb` next to a member int array `FB` gives `Can't parse default value '0' for FB`. Pick local names that match no member ignoring case [E] (Added 2026-12-09, UE 5.1.1 Modkit).
+- **"Infinite loop detected" with no real loop.** A PIE error naming a different function each run (Branch, Assign, Outputs...) came from an exec chain that wired a node back into itself (the same node appearing twice in one chain). Look for an exec cycle [E] (Added 2026-12-10, UE 5.1.1 Modkit, script-built Blueprint).
+- **`SceneComponent.SetAbsolute(bNewAbsoluteLocation, bNewAbsoluteRotation, bNewAbsoluteScale)`** is the Blueprint node; `SetUsingAbsoluteLocation` is not exposed [E] (Added 2026-12-10, UE 5.1.1 Modkit).
+- **`ActorComponent.MarkRenderStateDirty` is not Blueprint-callable.** After batch instance edits, pass `bMarkRenderStateDirty` = true on the last **Update Instance Transform** instead [E] (Added 2026-12-10, UE 5.1.1 Modkit).
+- **A Select node with only literal options does not compile.** If every option pin of a Select (`K2Node_Select`) has only a typed-in default and nothing wired, compile fails with `Option 1: Unsupported type Wildcard`. Wire at least one option from a typed node or variable, or use a Branch [E] (Added 2026-12-10, UE 5.1.1 Modkit, compile error in the editor).
+- **`CapsuleComponent.SetCapsuleSize(InRadius, InHalfHeight, bUpdateOverlaps)`** is Blueprint-callable on a spawned actor's capsule at runtime to shrink or grow it [E] (Added 2026-12-10, UE 5.1.1 Modkit; compiles and works in editor Simulate, not tested on a headset or server).
+- Pure Pavlov and engine nodes that look impure (Get Actor Location, Is Valid, Get Instance Transform and others): [list](pavlov-api-verified-from-editor.md#nodes-checked-by-building-blueprints).
 - Keep Tick light, especially on Quest.
 
 ## Communication between Blueprints
@@ -60,6 +67,7 @@ Replication: [networking patterns](networking-and-gameplay-patterns.md).
 ## Collision and traces
 - Traces are line, box, capsule or sphere, **By Channel** or **By Object**, **Single** or **Multi**.
 - Physics uses simple shapes (box, sphere, capsule, convex hull) unless a mesh uses complex collision.
+- In Pavlov, bullets are WorldDynamic, not the project's "Bullet" channel; radial damage on a spread-out instanced mesh measures from the bounds centre. See [bullets, collision and damage](pavlov-api-verified-from-editor.md#bullets-collision-and-damage).
 
 ## Data tables
 A Data Table holds rows of one struct, keyed by row name, and can be imported from CSV. Reference a row with a **Data Table Row Handle** (table + row name); soft object references load assets on demand. Curve Tables do the same for float curves. The Pavlov kit registers items with data tables ([custom items](../items-guns-skins/custom-guns-items-and-skins.md)); reuse Pavlov's row structs.

@@ -9,6 +9,7 @@ Read only what the task needs.
 | Build a map | `mapping/map-making-workflow.md` | `mapping/community-guide-bean-seller-map-making.md` (spawns, collision) |
 | Upload or test | `mapping/publishing-and-testing.md` | `troubleshooting/troubleshooting.md` |
 | Game logic | `scripting/gamelogic-proxies-and-modinitializer.md` | `scripting/networking-and-gameplay-patterns.md` |
+| Build or test Blueprints by script, local cook check | `scripting/building-a-gamemode-by-script.md` | `scripting/gamelogic-proxies-and-modinitializer.md` (Editor pitfalls) |
 | Check a class, function or struct | `scripting/pavlov-api-verified-from-editor.md` | `scripting/pavlov-structs-and-enums.md`; search `native-api/native-api-compact.md` |
 | Gun, magazine or item properties | `scripting/pavlov-gun-and-item-properties.md` | search `native-api/editor-properties-remaining.md` |
 | How a kit example works | `native-api/example-graphs-gamemodes.md` | `native-api/example-graphs-items-push-vehicles.md` |

@@ -22,7 +22,7 @@ Knowledge base root: `${CLAUDE_PLUGIN_ROOT}`
 6. Update `MANIFEST.md` if you added or renamed a file.
 
 ## Tags
-Use only what the evidence supports. [H] needs a headset test and [E] needs an editor read; a video or guide is [D]. If the caller does not say how they know, use [?]. If a finding contradicts an existing statement, correct it only when the new evidence is stronger; otherwise record both and say so.
+Use only what the evidence supports. [H] needs a headset test and [E] needs an editor read; a video or guide is [D]; a published mod's source assets are [S]. If the caller does not say how they know, use [?]. If a finding contradicts an existing statement, correct it only when the new evidence is stronger; otherwise record both and say so.
 
 ## Limits
 - Do not edit `community-and-modio/guides/` or copy its text.

@@ -45,6 +45,7 @@ Every document except the community guides, which are listed in the [community g
 | [reference/gaps-and-open-questions.md](reference/gaps-and-open-questions.md) | Open questions |
 | [reference/modder-statements-2026-11.md](reference/modder-statements-2026-11.md) | Advanced modder statements on lighting, culling and shaders |
 | [reference/shack-history-and-official-statements.md](reference/shack-history-and-official-statements.md) | Shack history and official statements |
+| [scripting/building-a-gamemode-by-script.md](scripting/building-a-gamemode-by-script.md) | Building a game mode by script |
 | [scripting/community-damage-over-time-volume-example.md](scripting/community-damage-over-time-volume-example.md) | Community example: damage-over-time volume |
 | [scripting/gamelogic-proxies-and-modinitializer.md](scripting/gamelogic-proxies-and-modinitializer.md) | GameLogic, proxies and ModInitializer |
 | [scripting/networking-and-gameplay-patterns.md](scripting/networking-and-gameplay-patterns.md) | Networking and gameplay patterns (UE 5.1 Blueprint) |

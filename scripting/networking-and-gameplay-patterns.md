@@ -1,6 +1,6 @@
 # Networking and gameplay patterns (UE 5.1 Blueprint)
 
-Multiplayer, client-side effects and common gameplay building blocks for Blueprint-only mods on Quest clients and Pavlov dedicated servers. Researched 2026-11-19 from Epic documentation and forum reports. **None of this was tested on a headset.**
+Multiplayer, client-side effects and common gameplay building blocks for Blueprint-only mods on Quest clients and Pavlov dedicated servers. Researched 2026-11-19 from Epic documentation and forum reports. **None of this was tested on a headset unless tagged [H].**
 
 Source weight: unmarked facts come from Epic UE 5.1 pages; **(current docs)** means no 5.1 page exists; **(report)** means a forum post, issue or search summary; **Recommendation** is advice built on the facts, not a source.
 
@@ -15,6 +15,7 @@ Source weight: unmarked facts come from Epic UE 5.1 pages; **(current docs)** me
 | Client | that client only | server **only if that client owns the actor**, else **dropped** | that client only |
 
 - So a placed, unowned door or button **cannot** receive a Server RPC from a player. Either route the request through something the player owns (pawn, controller, proxy), or detect the interaction on the server (overlap or trace, then Switch Has Authority) with no RPC at all.
+- One pattern that worked on Shack: the server spawns a small actor per PlayerController with that controller as owner, and the client sends gameplay events (such as hits) through a Server RPC on it [H] (Added 2026-12-10). Make it **Reliable** for events that must arrive, such as hits [E]. See [architecture for one large server actor](building-a-gamemode-by-script.md#architecture-for-one-large-server-actor).
 - A multicast replicates at most twice per actor net update.
 - RPCs are unreliable unless **Reliable** is ticked. Too many reliable calls overflow the queue and **disconnect players**.
 
@@ -28,6 +29,7 @@ Source weight: unmarked facts come from Epic UE 5.1 pages; **(current docs)** me
 - `NetUpdateFrequency` examples from Epic: player characters 10 Hz, slow AI 5 Hz, background actors 2 Hz.
 - Adaptive update frequency is off by default (`net.UseAdaptiveNetUpdateFrequency 1`, a server setting a mod does not control).
 - Relevancy, in order: always relevant / owned by or instigated by the viewer; use owner relevancy; only relevant to owner; attached to a skeleton (follow the base); **hidden with a non-colliding root → not relevant**; distance (`NetCullDistanceSquared`).
+- **A map-wide manager actor should be Always Relevant.** An actor spawned at the world origin that owns, for example, Instanced Static Mesh components spread over the whole map is judged by distance from its own location. Clients far from the origin may then stop receiving its replicated arrays. Set `bAlwaysRelevant` (Python `always_relevant`, default False on `Actor`) on it. Derived from UE relevancy rules; not tested in multiplayer, on a server or on a headset [?] (Added 2026-12-10, UE 5.1.1 Modkit).
 - Net Priority is a ratio. Defaults: Actor 1.0, Pawn 3.0, PlayerController 3.0.
 
 ### Dormancy (current docs)
@@ -116,3 +118,15 @@ From two community tutorials ([AI](https://www.youtube.com/watch?v=bvfHtrbH4Ao),
 **Chasing AI:** use a **Character** parent (capsule, mesh and movement included) with Replicates and Replicate Movement on. On the server, find the nearest living player, get points with **Find Path to Location Synchronously**, and walk them with **AI MoveTo** so the Anim Blueprint sees a velocity. Point 0 is the AI's own position. Apply damage when close, with a cooldown.
 
 **Camera views:** a non-replicated actor with a Camera (**Lock to HMD off**) and **Set View Target with Blend** on the local player controller; switch back to the pawn to exit. Show overlays with a world-space Widget component: a viewport widget showed in only one eye in VR.
+
+## Cameras and the player's head
+Added 2026-12-10. Pawn camera and avatar facts are in [pawn camera, avatar and head](pavlov-api-verified-from-editor.md#pawn-camera-avatar-and-head) [E].
+
+**First-person death camera** [S]: how "First Person Death (RnL Deathmod Remake)" by SinisterJared (mod.io source mod UGC5903642) does it, read from its assets; not tested here.
+1. A ModInitializer adds a component to each player controller. The component binds **OnPossessedPawnChanged**, casts the old pawn to `PavlovPawn` and checks **IsDead**.
+2. On death it spawns a Pawn holding a `VRCameraComponent` with **Lock to HMD off**, relative location (0, 20.3, 0), relative rotation yaw 90, roll -90.
+3. **AttachActorToComponent** to `GetAvatarComponent(old pawn)`, socket `head`: location and rotation SnapToTarget, scale KeepRelative, weld true.
+4. **SetViewTargetWithBlend** (blend time 0) on the controller, re-applied every tick for 1 s (a DelayUntilNextTick loop).
+5. When a new `PavlovPawn` is possessed, set the view target back to it.
+
+**Effects that follow the head**: effects attached once to `PavlovPawn.GetHeadCamera` were reported by a player not to follow them as they walked around their real room on Quest (one report) [?]. The fix being tried: place the effects every frame from `GetPlayerCameraManager(0)` → `GetCameraLocation` / `GetCameraRotation`, in an actor ticking in `TG_PostUpdateWork` (after the camera update) [?] (Added 2026-12-10; not yet confirmed on a headset). Setting the tick group from Python: [Python limits](building-a-gamemode-by-script.md#tooling).

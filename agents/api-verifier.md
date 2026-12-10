@@ -32,7 +32,7 @@ Never read files 4 and 5 whole: Grep `^## <ClassName>\b`, then Read that section
 - Result: `found`, `found, differs` (give the documented spelling, owner or signature) or `not found`.
 - Tag: as in the doc. A file-level tag applies unless the line says otherwise. No tag: write `untagged`.
 
-Then list which results rest on [D], [?] or untagged text. End with: names must still be confirmed in the editor, and nothing here shows in-game behaviour.
+Then list which results rest on [S], [D], [?] or untagged text. End with: names must still be confirmed in the editor, and nothing here shows in-game behaviour.
 
 Standard Unreal Engine names are out of scope: list them separately as `not checked`. Never suggest a name you did not find.
 
