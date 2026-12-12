@@ -83,7 +83,7 @@ Blueprints can drive materials with parameter collections, dynamic instances and
 2. Precomputed visibility on and off.
 3. Whether `r.AllowOcclusionQueries 1` has any effect.
 4. Whether a movable spot light renders (expected: no).
-5. A lit custom master material.
+5. A lit custom master material, including DefaultLit, Fully Rough, emissive-floor materials on movable instanced static meshes (these cook for Android [?]).
 6. Whether the night-vision post-process does anything (expected: no).
 
 Background: [advanced modder statements](../reference/modder-statements-2026-11.md); [community optimisation guide](../community-and-modio/guides/optimization.md).

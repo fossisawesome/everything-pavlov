@@ -49,7 +49,7 @@ Python exposes them without the `E` prefix (`unreal.PushWinCondition`).
 
 | Enum | Values (from 0) |
 |---|---|
-| `PavlovRoundState` | STARTING, STAND_BY, STARTED, ENDED |
+| `PavlovRoundState` | STARTING, STAND_BY, STARTED, ENDED. Native path `/Script/PavlovProxy.EPavlovRoundState`; Blueprint pin defaults use `Starting`, `Started`, `Ended` ([round state nodes](pavlov-api-verified-from-editor.md#round-state-nodes)) [E] |
 | `PavlovGameModeType` | CUSTOM, DEATHMATCH, TEAM_DEATHMATCH, SEARCH_AND_DESTROY, LAST_MAN_STANDING, SIEGE, GUN_GAME, CAPTURE_THE_FLAG, TTT, JAILBREAK, ZOMBIE_COOP, THE_HIDDEN, PUSH, PROP_HUNT, OITC, INFECTION, HUNT, TUTORIAL, NONE (18), KOTH (19), TANK_TDM, WW2_GUN_GAME (21) |
 | `BuyMenuCategory` | NOT_PURCHASABLE, HEAVY, SMG, RIFLE, GEAR, UPGRADE, PISTOL |
 | `Gloves` | BARE_HANDS, NATO_GLOVES, RUSSIAN_GLOVES, CUSTOM |

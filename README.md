@@ -16,6 +16,7 @@ It is written for two readers: people learning the tools, and AI coding agents t
 | Publish and test a mod | [mapping/publishing-and-testing.md](mapping/publishing-and-testing.md) |
 | Make a custom gun or item | [items-guns-skins/custom-guns-items-and-skins.md](items-guns-skins/custom-guns-items-and-skins.md) |
 | Keep a mod within Quest limits | [quest-and-performance/shack-quest-constraints-and-performance.md](quest-and-performance/shack-quest-constraints-and-performance.md) |
+| Build a game mode by script and check the cook | [scripting/building-a-gamemode-by-script.md](scripting/building-a-gamemode-by-script.md) |
 | Look up a Blueprint class, function or struct | [scripting/pavlov-api-verified-from-editor.md](scripting/pavlov-api-verified-from-editor.md) |
 | Fix a build, upload or in-game problem | [troubleshooting/troubleshooting.md](troubleshooting/troubleshooting.md) |
 | See what is still unknown | [reference/gaps-and-open-questions.md](reference/gaps-and-open-questions.md) |
@@ -32,7 +33,7 @@ Agents: start with [AGENTS.md](AGENTS.md), a task-to-file router with working ru
 |---|---|
 | `getting-started/` | Setup, architecture, dependencies and dedicated servers |
 | `mapping/` | Map workflow, publishing and testing, mesh optimisation, a community map guide |
-| `scripting/` | GameLogic and Mod Initializer, Pavlov API, gun and item properties, networking patterns, Blueprint reference, VFX |
+| `scripting/` | GameLogic and Mod Initializer, Pavlov API, gun and item properties, networking patterns, Blueprint reference, building by script, VFX |
 | `items-guns-skins/` | Rigging and building guns, LODs and hand poses, items, skins, audio |
 | `quest-and-performance/` | Shack constraints, limits and workarounds, rendering reference, hardware budgets and profiling |
 | `servers-and-rcon/` | IDs, game modes, maps and RCON |
@@ -127,7 +128,7 @@ Ask for one by name, or mention it as `@agent-pavlov-shack-modding:<name>`.
 
 ### Limits
 - Answers are only as good as these docs.
-- [D] and [?] facts are flagged, not verified.
+- [S], [D] and [?] facts are flagged, not verified.
 - Almost nothing is headset-tested.
 - Check API names in the editor.
 - Don't copy or upload a single skill folder on its own. It needs the docs next to it.
@@ -149,6 +150,7 @@ The skills and agents are CC BY-SA 4.0, like the docs. The community guides and 
 |---|---|
 | **[V]** | Verified in kit config, official documentation, patch notes or the store |
 | **[E]** | Read in the Unreal editor from classes, Blueprints or assets |
+| **[S]** | Read from a published mod's source assets; shows how that mod works, not tested here |
 | **[D]** | From a video or community guide; not tested |
 | **[H]** | Checked on a Quest headset |
 | **[?]** | Unverified or inferred |

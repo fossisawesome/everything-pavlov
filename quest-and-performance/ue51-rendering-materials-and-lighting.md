@@ -40,10 +40,18 @@ With mobile HDR off ([Epic](https://dev.epicgames.com/documentation/unreal-engin
 - **Two Sided** flips the normal on back faces; baked lighting is the same on both sides.
 - **Translucent** has no dynamic lighting by default; Disable Depth Test is expensive.
 - **Editor:** Window → Stats shows instruction counts and compile errors.
-- **Usage flags:** a missing flag (for example "Used with Skeletal Mesh") makes the game show the default grid material.
+- **Usage flags:** a missing flag (for example "Used with Skeletal Mesh") makes the game show the default grid material. Materials on Instanced Static Mesh components need **Used with Instanced Static Meshes** (`bUsedWithInstancedStaticMeshes`; Python `used_with_instanced_static_meshes`), else the log warns and the default material shows [E] (Added 2026-12-10, UE 5.1.1 Modkit).
 - **Mobile:** Float Precision Mode, Use Lightmap Directionality, Mobile High Quality BRDF, Use Alpha to Coverage (needs MSAA).
 - **PBR ranges:** Metallic is 0 or 1; Roughness 0 mirror to 1 matte; Specular 0.5 (leave it); non-metal albedo about 0.02–0.81.
 - **Quality levels** (`r.MaterialQualityLevel`): 0 Low, 1 High, 2 Medium, 3 Epic. A Quality Switch node branches on it. Which level Shack runs is unconfirmed.
+
+### Compiles on PC, fails for Android [E]
+A material that compiles in the editor (PC SM5) can still fail for `SF_VULKAN_ES31_ANDROID` at cook time. The cook log gives no reason, only `Failed to compile Material for platform SF_VULKAN_ES31_ANDROID, Default Material will be used in game`, and the mesh shows the grey checker default material (brownish-grey under map lighting; seen in game on a Quest [H]).
+- **Known cause:** a **ComponentMask** taking **A** from a TextureSample's default (RGB) output. PC tolerates it; Android does not. Fix: wire the TextureSample's **A** pin directly.
+- **Check:** after every cook, search the cook log for `Failed to compile Material`.
+- **Bisect:** put cut-down copies of the material in a scratch folder inside the mod, cook once and see which copies fail. Delete the scratch folder afterwards, or it gets packaged.
+
+Added 2026-12-09. Found by experiment in the UE 5.1.1 Pavlov Modkit, local Android (ASTC) cook.
 
 ### Instances
 Instances override parameters only. Static switches add a shader permutation per combination, so use few. A **Dynamic Material Instance** changes parameters at runtime. Prefixes: `M_` parent, `MI_` instance.

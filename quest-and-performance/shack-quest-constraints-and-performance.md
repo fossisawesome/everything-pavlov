@@ -52,7 +52,7 @@ The Android device profile sets these maximum sizes per texture group:
 ## Materials
 - Kit Shack materials (`CustomMapTools/Content/Materials/Shack`): `M_Shack_Rough_Simple`, `M_Shack_Rough_Precise`, `M_Shack_Rough_Emmisive`, `M_Shack_OnlyEmmisive`, `M_Shack_PlainColor`, `M_Shack_Masked`, `M_Shack_Translucent`. Make instances; do not edit the base.
 - Names are swapped for two: `M_Shack_Masked` uses the **Translucent** blend mode and `M_Shack_Translucent` the **Masked** one [E]. Choose by blend mode.
-- Using them is recommended, not required: a custom unlit master material renders in Shack [H, 2026-11-19]. A lit custom master has not been checked [?].
+- Using them is recommended, not required: a custom unlit master material renders in Shack [H, 2026-11-19]. A lit custom master has not been checked [?]. Lit custom materials (DefaultLit, Fully Rough, emissive floor) on movable instanced static meshes in a gamemode mod cooked for Android without `Failed to compile Material`; headset rendering untested [?] (Added 2026-12-09, UE 5.1.1 Modkit).
 - Official cost rules ([Best practices for Shack materials](../community-and-modio/guides/best-practices-for-shack-materials.md)): base colour only, Fully Rough, shared samplers, Project Group 01, VertexInterpolator for UV maths, "Time" nodes with a period.
 
 ### Masked materials

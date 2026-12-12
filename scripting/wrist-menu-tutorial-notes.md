@@ -29,3 +29,11 @@ One `WidgetComponent` named `Widget` using that widget.
 
 ## Health and armour text
 On widget construct, set a looping 2 s timer that calls **Get Pavlov Player Status by Pawn** on the owning pawn and writes the values to text blocks.
+
+## Display on the watch
+Added 2026-12-10, UE 5.1.1 Modkit. A variant of the pattern above that puts a world-space widget on the player's watch instead of a separate wrist actor. Names and setup [E]; whether it draws on Quest is not yet confirmed [?].
+- `/Game/Gameplay/BP_PavlovController` has an SCS `StaticMeshComponent` named **`Watch`**, plus **`WatchFlash`** point lights.
+- On the local client, take `PavlovPawn.GetNonDominantController()` and find the `Watch` component by name (`GetComponentsByClass`, then `GetObjectName`). Do not cast to `BP_PavlovController`: it is a `/Game` class and adds a broken cook reference ([cook check](building-a-gamemode-by-script.md#local-cook-check-before-every-upload)).
+- Attach a **WidgetComponent** to it: Space **World**, a fixed Draw Size (Draw at Desired Size off), manual redraw with **`RequestRenderUpdate`** (`RequestRedraw` is deprecated), a transparent blend mode, no input. Turn it to face the camera each frame.
+- Show it only when the watch is raised: distance from the camera under 75 cm and the dot product of the view direction and the camera-to-watch direction over 0.72.
+- Widget cost settings: [world-space UI](networking-and-gameplay-patterns.md#world-space-ui).

@@ -40,6 +40,8 @@ Parent `/Script/Pavlov.Gun`.
 
 How this `Damage` relates to the registered `GunDetails.BaseDamage` (50) is not documented [?].
 
+The bullet's collision setup (object type WorldDynamic, not the "Bullet" channel) and how to make an actor stop bullets: [Pavlov API, bullets, collision and damage](pavlov-api-verified-from-editor.md#bullets-collision-and-damage).
+
 ## `VRMagazine` (base of `Magazine`)
 - `MaxBullets` (17), `InitialBullets` (0), `Bullets` (runtime), `AmmoType` (`AmmoRifle`), `bForceFullMerge`, `bMergeAmmoCount`, `NoInsertDelay` (0.5).
 - Slide: `bEasyMagSlide`, `EasySlideCurve`, `MagEjectMultiplier` (1), `bFlipReleaseAlpha`, `MagSlideSequence`, `StartMagSlideSound`, `MagSlideHalfSound`, `MagHalfSlideSoundThreshold` (0.5), `SlideHaptics`, `StripperClipMesh`, `StripperClipClass`.

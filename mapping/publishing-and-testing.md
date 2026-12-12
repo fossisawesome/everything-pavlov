@@ -72,6 +72,7 @@ An unofficial desktop app that claims resumable uploads, size checks, rollback a
 
 ## Cooking details (UE 5.1, Android)
 
+- **Local cook check:** a 30 s Android cook of the mod alone, plus a scan for references outside the mod, `/Script` and `/Engine`: [building a game mode by script](../scripting/building-a-gamemode-by-script.md#local-cook-check-before-every-upload) [E].
 - **Textures:** the kit cooks ASTC only, at the engine default 6×6 blocks, with per-group size caps ([Quest constraints](../quest-and-performance/shack-quest-constraints-and-performance.md)).
 - **What makes a mod large:** lightmaps (BuiltData), unused assets in the mod folder, uncompressed textures (`TC_EditorIcon`, HDR, vector displacement), audio, and heavy LODs or collision. One measured map had a 164 MB editor BuiltData file at 15.3M lightmap texels and 506 MB at 98.6M; cooked sizes are smaller.
 - **Inspecting a pak:** stage the map and open the `.pak` with QuickBMS ([wiki method](https://pavlovwiki.com/index.php/Workshop_troubleshooting)), or list it with `UnrealPak <pak> -List`, repak or FModel. The Android mod pak's compression and container format are unknown [?].
@@ -93,6 +94,6 @@ General packaging failures: [troubleshooting](../troubleshooting/troubleshooting
 When reading logs (`Saved/Logs`), go to the end, find "error", then search upwards.
 
 ## Open questions
-- The exact cook commands, output paths and file names of the Workshop's Android and server builds.
+- The exact cook commands, output paths and file names of the Workshop's Android and server builds. A local Android cook command that works for checking a mod before upload is in [building a game mode by script](../scripting/building-a-gamemode-by-script.md#local-cook-check-before-every-upload) [E]; whether it matches the Workshop's own settings is unknown.
 - Whether Pavlov moderates files per platform, or imposes a size cap.
 - Whether clients auto-download missing mods when joining a community server.

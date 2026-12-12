@@ -18,6 +18,7 @@ DM, KOTH, GUN (gun game), OITC, SND, TANKTDM (WW2 TDM), TDM, TTT, TTTclassic, WW
 ## Item IDs
 - **Pistols**: 1911, 57, cet9, de, goldengun, luger, m9, revolver, silentcet9, sock, tokarev, webley
 - **SMGs**: ak, ar9, detectivesmg, kross, mp40, mp5, p90, ppsh, skorpion, smg, sten, thompson, uzi
+  - Not on the wiki list: `ppsh_drum` and `thompson_drum`, drum-magazine variants named for modders in [Pavlov's Steam announcements](https://steamcommunity.com/app/555160/announcements/) [?] (not yet spawned in game; added 2026-12-10). The Modkit has `hand_PPSH41_hand_MagazineDrum` hand animations but no drum item assets [E]. `Pavlov_GameLogic.SpawnItemWRef` returns `bSuccessful`, so a mod can fall back to the plain id.
 - **Shotguns**: autoshotgun, drumshotgun, sawedoff, shotgun, trenchgun
 - **Rifles**: ak12, ak47, akshorty, ar, aug, autosniper, g43, galul, m16, m1garand, sks, stg44, svt40, vanas
 - **LMGs**: bar, bren, dp27, lmga, mg42, pkm, tankmg

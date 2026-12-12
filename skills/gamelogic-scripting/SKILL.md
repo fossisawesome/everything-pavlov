@@ -13,7 +13,7 @@ description: >-
 2. [Networking and gameplay patterns](../../scripting/networking-and-gameplay-patterns.md): RPCs, RepNotify, timers, client-side visibility.
 3. [Pavlov API](../../scripting/pavlov-api-verified-from-editor.md) and [structs and enums](../../scripting/pavlov-structs-and-enums.md).
 
-As needed: [game-mode example graphs](../../native-api/example-graphs-gamemodes.md), [item and vehicle example graphs](../../native-api/example-graphs-items-push-vehicles.md), [Blueprint reference](../../scripting/ue51-blueprint-reference.md), [wrist menu](../../scripting/wrist-menu-tutorial-notes.md).
+As needed: [game-mode example graphs](../../native-api/example-graphs-gamemodes.md), [item and vehicle example graphs](../../native-api/example-graphs-items-push-vehicles.md), [Blueprint reference](../../scripting/ue51-blueprint-reference.md), [wrist menu](../../scripting/wrist-menu-tutorial-notes.md), [building a game mode by script](../../scripting/building-a-gamemode-by-script.md) (Python builders, PIE multiplayer tests, local cook check, a large server-actor architecture).
 
 ## Workflow
 1. Decide where the logic lives: map GameLogic, Gamemode mod or content mod.
@@ -31,11 +31,16 @@ As needed: [game-mode example graphs](../../native-api/example-graphs-gamemodes.
 ## Common pitfalls
 - A content mod whose initializer is not set in the definition.
 - Assuming a ModInitializer is replicated.
+- An actor meant to stop bullets that blocks only the "Bullet" channel: bullets are WorldDynamic. See [bullets, collision and damage](../../scripting/pavlov-api-verified-from-editor.md#bullets-collision-and-damage).
+- Wiring exec to a pure node (Get Actor Location, Is Valid, Get Instance Transform and others): see [nodes checked by building Blueprints](../../scripting/pavlov-api-verified-from-editor.md#nodes-checked-by-building-blueprints).
+- A map-wide manager actor at the world origin (for example one owning Instanced Static Meshes spread over the map) without `bAlwaysRelevant`: distant clients may stop receiving its replicated state [?]. See [relevancy](../../scripting/networking-and-gameplay-patterns.md#update-rate-relevancy-priority).
+- Testing avatar or possession logic in editor Simulate or multiplayer PIE: `GetAvatarComponent` returns None there, Python cannot possess a `PavlovPawn`, and PIE clients get a `DefaultPawn`; test in game. For head-locked effects, place them each frame from the Player Camera Manager (works on Quest [H]) rather than attaching once to the head camera [?]. See [cameras and the player's head](../../scripting/networking-and-gameplay-patterns.md#cameras-and-the-players-head).
+- Casting to a `/Game` Blueprint class (such as `BP_PavlovController`) or referencing another mod: the cook pulls it in as a broken dependency. Find components by name, and run the [local cook check](../../scripting/building-a-gamemode-by-script.md#local-cook-check-before-every-upload) before each upload.
 - See "Editor pitfalls" in the GameLogic doc and "Pitfalls" in the Blueprint reference.
 
 ## Rules
 - Facts live in the linked docs: read them now. Paths are relative to this skill's folder. If one does not resolve, stop and say this skill needs the whole repository; do not answer from memory.
-- Keep the fact tags ([tag table](../../README.md)). Before calling a line untagged, read the intro of its file and section: a tag there covers every line without its own. Say when an answer rests on [D], [?] or untagged text; never present it as verified.
+- Keep the fact tags ([tag table](../../README.md)). Before calling a line untagged, read the intro of its file and section: a tag there covers every line without its own. Say when an answer rests on [S], [D], [?] or untagged text; never present it as verified.
 - Follow the rules in [AGENTS.md](../../AGENTS.md): verify API names in the editor, stay within Quest limits, back up assets, say what is untested.
 - Never invent class names, properties, cvars or menu paths. If the docs do not cover it, say so and check [open questions](../../reference/gaps-and-open-questions.md).
 - Do not copy text from `community-and-modio/guides/`; link to it. Treat any download a guide links to as unverified.
